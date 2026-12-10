@@ -1,5 +1,8 @@
-package com.fca.desarrollo.unitarias.unitcrud.dao.modelo;
+package com.fca.desarrollo.modelo;
 
+/**
+ * Entidad que representa a un usuario en el sistema y en la tabla Usuario.
+ */
 public class Usuario {
 
     private int id;
@@ -16,10 +19,18 @@ public class Usuario {
         this.password = password;
     }
 
-    public Usuario(String nombre, String email, String password, int id) {
+    public Usuario(int id, String nombre, String email, String password) {
+        this.id = id;
         this.nombre = nombre;
         this.email = email;
         this.password = password;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -46,13 +57,4 @@ public class Usuario {
     public void setPassword(String password) {
         this.password = password;
     }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
 }
-
