@@ -405,6 +405,40 @@ public class MernCrudRestantesTest {
                 evidencia);
     }
 
+    @Test
+    @Order(11)
+    @DisplayName("11. Buscar usuario en la tabla")
+    void prueba11_buscarUsuarioEnTabla() {
+        String nombreConocido = "Sofia Busqueda";
+        String correoConocido = generarCorreoUnico("buscar");
+        correosParaLimpiar.add(correoConocido);
+
+        abrirAplicacion();
+        crearUsuarioDePrueba(nombreConocido, correoConocido, "27", "Female");
+
+        // La aplicación no tiene campo de búsqueda, por lo que se localiza el registro en las filas de la tabla
+        List<WebElement> filas = wait.until(
+                ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("table tbody tr")));
+        WebElement filaEncontrada = null;
+        for (WebElement fila : filas) {
+            if (fila.getText().contains(correoConocido)) {
+                filaEncontrada = fila;
+                break;
+            }
+        }
+
+        assertTrue(filaEncontrada != null, "Debe encontrarse el usuario registrado en la tabla");
+        String textoFila = filaEncontrada.getText();
+        assertTrue(textoFila.contains(nombreConocido), "No coincide el nombre en la fila: " + textoFila);
+        assertTrue(textoFila.contains(correoConocido), "No coincide el correo en la fila: " + textoFila);
+        assertTrue(textoFila.contains("27"), "No coincide la edad en la fila: " + textoFila);
+
+        String evidencia = tomarCaptura("11_buscar_usuario_tabla");
+        imprimirResultado("11. Buscar usuario en la tabla",
+                "PASSED - Usuario localizado directamente en las filas de la tabla.",
+                evidencia);
+    }
+
     private void abrirAplicacion() {
         driver.get(BASE_URL);
         wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//button[normalize-space()='Add New']")));

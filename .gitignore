@@ -1,5 +1,8 @@
 target/
 evidencias/
+.env
+.env.*
+!.env.example
 *.class
 *.log
 .DS_Store

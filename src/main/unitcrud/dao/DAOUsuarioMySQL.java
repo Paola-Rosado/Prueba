@@ -20,9 +20,11 @@ public class DAOUsuarioMySQL implements IDAOUsuario {
         try {
             // Establish the driver connector
             Class.forName("com.mysql.cj.jdbc.Driver");
-            // Set the URI for connecting the MySql database
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3307/calidad2026", "root",
-                    "123456");
+            String url = System.getProperty("db.app.url",
+                    System.getenv().getOrDefault("DB_APP_URL", "jdbc:mysql://localhost:3307/calidad2026"));
+            String user = System.getProperty("db.user", System.getenv("DB_USER"));
+            String password = System.getProperty("db.password", System.getenv("DB_PASSWORD"));
+            connection = DriverManager.getConnection(url, user, password);
         } catch (Exception e) {
             System.out.println(e);
         }
