@@ -1,0 +1,198 @@
+HISTORIAL REAL DE PROMPTS UTILIZADOS EN EL PROYECTO
+============================================================
+
+--- Prompt 1 ---
+[2026-12-08T00:38:24Z]
+reparalo
+
+--- Prompt 2 ---
+[2026-12-08T00:50:35Z]
+quiero utilizar la version mas reciente de selenio la version 4.54 de crear usuario con el navegaro de chrome https://mern-crud-mpfr.onrender.com/
+
+--- Prompt 3 ---
+[2026-12-08T00:51:32Z]
+quiero utilizar la version mas reciente de selenio la version 4.54 de crear usuario add new user y la misma con un correo repetido con el navegaro de chrome https://mern-crud-mpfr.onrender.com/
+
+--- Prompt 4 ---
+[2026-12-08T01:11:27Z]
+Quiero continuar con mi proyecto de pruebas automatizadas utilizando Selenium WebDriver versión 4.54 y el navegador Google Chrome, en la siguiente aplicación web:
+
+https://mern-crud-mpfr.onrender.com/
+
+Ya tengo realizadas las pruebas de creación de un usuario (Add New User) y creación de un usuario con correo electrónico duplicado.
+
+Necesito que revises mi proyecto actual y desarrolles las pruebas automatizadas de las funcionalidades restantes, siguiendo este orden:
+
+**1. Editar usuario (Edit)**
+- Seleccionar un usuario existente.
+- Presionar el botón Edit.
+- Modificar sus datos con información válida.
+- Guardar los cambios.
+- Verificar que los datos se hayan actualizado correctamente.
+
+**2. Editar usuario con correo electrónico duplicado**
+- Seleccionar un usuario existente.
+- Presionar el botón Edit.
+- Cambiar su correo electrónico por uno que pertenezca a otro usuario registrado.
+- Intentar guardar los cambios.
+- Verificar si el sistema impide utilizar un correo duplicado.
+- Si permite guardar los cambios, reportarlo como un defecto funcional.
+
+**3. Editar usuario con campos vacíos**
+- Seleccionar un usuario existente.
+- Eliminar la información de los campos obligatorios.
+- Intentar guardar los cambios.
+- Verificar las validaciones del sistema.
+
+**4. Editar usuario con correo electrónico inválido**
+- Introducir un correo electrónico con un formato incorrecto.
+- Intentar guardar los cambios.
+- Verificar que el sistema valide el formato del correo electrónico.
+
+**5. Cancelar la edición de un usuario**
+- Seleccionar un usuario.
+- Modificar sus datos.
+- Cancelar la operación sin guardar.
+- Verificar que los datos originales permanezcan sin cambios.
+
+**6. Eliminar usuario (Delete)**
+- Seleccionar un usuario de prueba.
+- Presionar el botón Delete.
+- Confirmar la eliminación, si existe una ventana de confirmación.
+- Verificar que el usuario ya no aparezca en la lista.
+
+**7. Cancelar la eliminación de un usuario**
+- Seleccionar un usuario de prueba.
+- Presionar el botón Delete.
+-
+<truncated 123 bytes>
+uncionalidades restantes**
+- Inspeccionar la aplicación web e identificar cualquier botón, herramienta o funcionalidad que todavía no tenga una prueba automatizada.
+- Desarrollar las pruebas correspondientes únicamente para las funcionalidades que realmente existan.
+
+**Indicaciones generales:**
+
+- Mantener la misma estructura, lenguaje de programación, dependencias y metodología de las pruebas anteriores.
+- Utilizar Selenium WebDriver 4.54, verificando su disponibilidad.
+- Utilizar Google Chrome.
+- No eliminar ni modificar las pruebas que ya funcionan.
+- Organizar y numerar las pruebas en el orden indicado.
+- Utilizar datos de prueba y evitar modificar o eliminar registros de otros usuarios.
+- Generar capturas de pantalla como evidencia.
+- Mostrar los resultados en la consola.
+- Reportar los errores reales encontrados en la aplicación.
+- Ejecutar las pruebas y comprobar su funcionamiento.
+- Si alguna funcionalidad no existe, indicarlo en lugar de inventar elementos o selectores.
+
+Implementa directamente las pruebas faltantes dentro de mi proyecto actual.
+
+--- Prompt 5 ---
+[2026-12-08T22:23:38Z]
+me puedes decir que tengo aqui
+
+--- Prompt 6 ---
+[2026-12-08T22:27:05Z]
+me puedes decir que tengo aqui
+
+--- Prompt 7 ---
+[2026-12-08T22:35:32Z]
+tienes instalado el mockito
+
+--- Prompt 8 ---
+[2026-12-08T23:54:50Z]
+Quiero completar mi proyecto de pruebas de calidad de software utilizando Java, Maven, JUnit 5, Mockito, DBUnit, Selenium WebDriver y una base de datos MySQL alojada en Docker.
+
+Quiero utilizar Selenium WebDriver versión 4.54 con el navegador Google Chrome. Verifica que esta versión esté disponible y, en caso contrario, utiliza la versión estable más reciente.
+
+Las pruebas automatizadas con Selenium se realizarán en la siguiente aplicación web:
+
+https://mern-crud-mpfr.onrender.com/
+
+Revisa primero la estructura de mi proyecto actual, sus dependencias, entidades, servicios, clases DAO y configuración de la base de datos. Aprovecha los archivos existentes y no elimines las pruebas que ya funcionan.
+
+## 1. Configuración de la base de datos en Docker
+
+- Utilizar MySQL mediante Docker.
+- Aprovechar el contenedor existente si está configurado correctamente.
+- Configurar la conexión JDBC.
+- Utilizar una base de datos exclusiva para las pruebas.
+- Crear un archivo schema.sql dentro de src/test/resources con el esquema completo de la base de datos utilizada.
+- Verificar que las tablas y sus atributos coincidan con las entidades del proyecto.
+
+## 2. Pruebas unitarias con Mockito: UsuarioServicio
+
+Implementar las siguientes pruebas en orden:
+
+1. Crear un usuario — camino feliz.
+2. Crear un usuario con un correo que ya existe — camino no feliz.
+3. Borrar un usuario — camino feliz.
+4. Borrar un usuario que no existe — camino no feliz.
+5. Actualizar password — camino feliz.
+6. Actualizar password de un usuario que no existe — camino no feliz.
+7. Buscar por email.
+8. Buscar por ID.
+9. Buscar todos los usuarios.
+
+Utilizar Mockito para simular las dependencias de UsuarioServicio, empleando @Mock, @InjectMocks, when(), thenReturn() y verify() según corresponda.
+
+Las pruebas unitarias no deben realizar conexiones reales a la base de datos.
+
+## 3. Pruebas de integración con DBUnit: UsuarioServicio
+
+Implementar las siguientes pruebas utilizando la base de datos MySQL de Docker:
+
+1. Crear un usu
+<truncated 3800 bytes>
+ortar como defectos funcionales las validaciones que el sistema no cumpla.
+
+## 6. Requisitos finales
+
+- Configurar correctamente el archivo pom.xml.
+- Mantener las dependencias compatibles con la versión de Java del proyecto.
+- Separar las pruebas unitarias, de integración y de Selenium en clases independientes.
+- No eliminar ni duplicar las pruebas existentes que ya funcionan.
+- Crear todos los archivos Java, XML y SQL necesarios.
+- Mantener el código organizado, documentado y fácil de comprender.
+- Verificar que Docker y MySQL estén funcionando correctamente.
+- Ejecutar todas las pruebas mediante Maven.
+- Mostrar un reporte de las pruebas exitosas, fallidas y omitidas.
+- Explicar los errores encontrados y las correcciones realizadas.
+- Proporcionar los comandos necesarios para volver a ejecutar las pruebas.
+
+Implementa directamente todos los cambios necesarios dentro de mi proyecto actual. No quiero solamente ejemplos de código, quiero que los archivos queden creados, configurados y que las pruebas sean ejecutadas para comprobar sus resultados reales.
+
+--- Prompt 9 ---
+[2026-12-09T00:34:12Z]
+porque tarda mucho?
+
+--- Prompt 10 ---
+[2026-12-09T00:34:40Z]
+ejecuta las pruebas con chrome
+
+--- Prompt 11 ---
+[2026-12-09T00:37:15Z]
+ejecutalo
+
+--- Prompt 12 ---
+[2026-12-09T00:40:01Z]
+puedes ,ostrarme la base de datos de docker
+
+--- Prompt 13 ---
+[2026-12-09T16:24:12Z]
+en el Calculadora.java que prompt te di para hacerla?
+
+--- Prompt 14 ---
+[2026-12-09T16:25:21Z]
+puedes buscar tu prompt para poner como evidencia
+
+--- Prompt 15 ---
+[2026-12-10T00:38:03Z]
+puedes vincularte a mi repositorio: https://github.com/Paola-Rosado/Prueba.git
+
+--- Prompt 16 ---
+[2026-12-10T00:41:43Z]
+si hazlo
+
+--- Prompt 17 ---
+[2026-12-10T23:19:02Z]
+al repositorio puedes quitarle la carpeta evidencias y ponerle el txt con los prompts
