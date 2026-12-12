@@ -1,0 +1,80 @@
+# Use the latest 2.1 version of CircleCI pipeline process engine.
+# See: https://circleci.com/docs/reference/configuration-reference/
+version: 2.1
+
+orbs:
+  browser-tools: circleci/browser-tools@2.4.2
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/openjdk:17.0-browsers
+
+      - image: mysql:8.0
+        environment:
+          MYSQL_ROOT_PASSWORD: "root_ci_123"
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: "calidad2026"
+
+    environment:
+      DB_SERVER_URL: "jdbc:mysql://127.0.0.1:3306/?allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true"
+      DB_URL: "jdbc:mysql://127.0.0.1:3306/calidad2026_test?useSSL=false&allowPublicKeyRetrieval=true"
+      DB_APP_URL: "jdbc:mysql://127.0.0.1:3306/calidad2026?useSSL=false&allowPublicKeyRetrieval=true"
+      DB_USER: "root"
+      DB_PASSWORD: "root_ci_123"
+
+    steps:
+      - checkout
+
+      - browser-tools/install_chrome
+      - browser-tools/install_chromedriver
+
+      - run:
+          name: Wait for MySQL
+          command: dockerize -wait tcp://127.0.0.1:3306 -timeout 120s
+
+      - run:
+          name: Build
+          command: mvn -B -DskipTests clean test-compile
+
+      - run:
+          name: Ejecutando pruebas unitarias
+          command: |
+            mkdir -p target/test-results/unitarias
+            rm -rf target/surefire-reports
+            mvn -B test -Dtest=UsuarioServicioTest -Dgroups=unitaria-rubrica
+            STATUS=$?
+            cp target/surefire-reports/*.xml target/test-results/unitarias/ 2>/dev/null || true
+            exit $STATUS
+
+      - run:
+          name: Ejecutando pruebas de integracion
+          command: |
+            mkdir -p target/test-results/integracion
+            rm -rf target/surefire-reports
+            mvn -B test -Dtest=UsuarioServicioIntegrationTest
+            STATUS=$?
+            cp target/surefire-reports/*.xml target/test-results/integracion/ 2>/dev/null || true
+            exit $STATUS
+
+      - run:
+          name: Ejecutando pruebas funcionales
+          command: |
+            mkdir -p target/test-results/funcionales
+            rm -rf target/surefire-reports
+            xvfb-run -a mvn -B test -Dtest=MernCrudUsuarioTest,MernCrudRestantesTest -Dgroups=funcional-rubrica -Dchrome.headless=true
+            STATUS=$?
+            cp target/surefire-reports/*.xml target/test-results/funcionales/ 2>/dev/null || true
+            exit $STATUS
+
+      - store_test_results:
+          path: target/test-results
+
+      - store_artifacts:
+          path: evidencias
+          destination: evidencias-selenium
+
+workflows:
+  sample:
+    jobs:
+      - build-and-test

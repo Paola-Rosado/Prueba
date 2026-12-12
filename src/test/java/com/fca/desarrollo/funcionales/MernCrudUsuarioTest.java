@@ -14,9 +14,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -43,11 +45,16 @@ public class MernCrudUsuarioTest {
     void setUp() throws IOException {
         Files.createDirectories(CARPETA_EVIDENCIAS);
         ChromeOptions options = new ChromeOptions();
-        if (Boolean.parseBoolean(System.getProperty("chrome.headless", "false"))) {
-            options.addArguments("--headless=new", "--window-size=1440,900");
+        boolean isHeadless = Boolean.parseBoolean(System.getProperty("chrome.headless", "false"))
+                || Boolean.parseBoolean(System.getenv("CI"));
+        if (isHeadless) {
+            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+                    "--window-size=1920,1080");
         }
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
+        if (!isHeadless) {
+            driver.manage().window().setSize(new Dimension(1920, 1080));
+        }
         wait = new WebDriverWait(driver, WAIT_TIMEOUT);
         correoDePruebaParaLimpiar = null;
     }
@@ -67,6 +74,7 @@ public class MernCrudUsuarioTest {
 
     @Test
     @Order(1)
+    @Tag("funcional-rubrica")
     @DisplayName("1. Crear usuario (Add New User) - camino feliz")
     void crearUsuarioNuevo_datosValidos_creaUsuarioYLoMuestraEnTabla() {
         String correoUnico = generarCorreoUnico();
@@ -99,6 +107,7 @@ public class MernCrudUsuarioTest {
 
     @Test
     @Order(2)
+    @Tag("funcional-rubrica")
     @DisplayName("2. Crear usuario con correo electrónico duplicado - camino no feliz")
     void crearUsuarioConCorreoRepetido_muestraMensajeDeCorreoYaRegistrado() {
         String correoRepetido = generarCorreoUnico();
