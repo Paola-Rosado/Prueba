@@ -23,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -53,6 +54,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(1)
+    @Tag("unitaria-rubrica")
     @DisplayName("1. Crear un usuario - camino feliz")
     void createUser_datosValidos_creaYRetornaUsuarioConId() {
         when(dao.findUserByEmail("ana@correo.com")).thenReturn(null);
@@ -76,6 +78,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(2)
+    @Tag("unitaria-rubrica")
     @DisplayName("2. Crear un usuario con un correo que ya existe - camino no feliz")
     void createUser_emailYaExistente_retornaExistenteSinGuardar() {
         Usuario existente = new Usuario("Ana Original", "ana@correo.com", "password12", 5);
@@ -90,6 +93,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(3)
+    @Tag("unitaria-rubrica")
     @DisplayName("3. Borrar un usuario - camino feliz")
     void deleteUser_usuarioExistente_eliminaYRetornaTrue() {
         Usuario existente = new Usuario("Ana", "ana@correo.com", "clave1234", 1);
@@ -105,6 +109,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(4)
+    @Tag("unitaria-rubrica")
     @DisplayName("4. Borrar un usuario que no existe - camino no feliz")
     void deleteUser_usuarioInexistente_retornaFalseSinLlamarDeleteById() {
         when(dao.findById(99)).thenReturn(null);
@@ -118,6 +123,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(5)
+    @Tag("unitaria-rubrica")
     @DisplayName("5. Actualizar password - camino feliz")
     void updateUser_soloPasswordConNombreNull_conservaNombreAnterior() {
         Usuario existente = new Usuario("Ana Vieja", "ana@correo.com", "claveAntigua", 1);
@@ -138,6 +144,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(6)
+    @Tag("unitaria-rubrica")
     @DisplayName("6. Actualizar password de un usuario que no existe - camino no feliz")
     void updateUser_usuarioInexistente_lanzaIllegalArgumentException() {
         Usuario cambios = new Usuario("Ana Nueva", "ana@correo.com", "nuevaClave12", 404);
@@ -154,6 +161,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(7)
+    @Tag("unitaria-rubrica")
     @DisplayName("7. Buscar por email")
     void findUserByEmail_existente_retornaUsuario() {
         Usuario esperado = new Usuario("Ana", "ana@correo.com", "clave1234", 1);
@@ -167,6 +175,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(8)
+    @Tag("unitaria-rubrica")
     @DisplayName("8. Buscar por ID")
     void findUserById_existente_retornaUsuario() {
         Usuario esperado = new Usuario("Luis", "luis@correo.com", "clave5678", 2);
@@ -180,6 +189,7 @@ public class UsuarioServicioTest {
 
     @Test
     @Order(9)
+    @Tag("unitaria-rubrica")
     @DisplayName("9. Buscar todos los usuarios")
     void findAllUsers_conUsuarios_retornaListaCompleta() {
         Usuario u1 = new Usuario("Ana", "ana@correo.com", "clave1234", 1);

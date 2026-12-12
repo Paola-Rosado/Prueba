@@ -19,9 +19,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.OutputType;
@@ -55,11 +57,16 @@ public class MernCrudRestantesTest {
     void setUp() throws IOException {
         Files.createDirectories(CARPETA_EVIDENCIAS);
         ChromeOptions options = new ChromeOptions();
-        if (Boolean.parseBoolean(System.getProperty("chrome.headless", "false"))) {
-            options.addArguments("--headless=new", "--window-size=1440,900");
+        boolean isHeadless = Boolean.parseBoolean(System.getProperty("chrome.headless", "false"))
+                || Boolean.parseBoolean(System.getenv("CI"));
+        if (isHeadless) {
+            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+                    "--window-size=1920,1080");
         }
         driver = new ChromeDriver(options);
-        driver.manage().window().maximize();
+        if (!isHeadless) {
+            driver.manage().window().setSize(new Dimension(1920, 1080));
+        }
         wait = new WebDriverWait(driver, WAIT_TIMEOUT);
         js = (JavascriptExecutor) driver;
         correosParaLimpiar = new ArrayList<>();
@@ -82,6 +89,7 @@ public class MernCrudRestantesTest {
 
     @Test
     @Order(3)
+    @Tag("funcional-rubrica")
     @DisplayName("3. Editar usuario (Edit) - camino feliz")
     void prueba03_editarUsuarioConDatosValidos() {
         String correoInicial = generarCorreoUnico("edit_orig");
@@ -222,6 +230,7 @@ public class MernCrudRestantesTest {
 
     @Test
     @Order(6)
+    @Tag("funcional-rubrica")
     @DisplayName("6. Editar usuario con correo electrónico inválido")
     void prueba06_editarUsuarioConCorreoInvalido() {
         String correoOriginal = generarCorreoUnico("invalido");
@@ -307,6 +316,7 @@ public class MernCrudRestantesTest {
 
     @Test
     @Order(8)
+    @Tag("funcional-rubrica")
     @DisplayName("8. Eliminar usuario (Delete) - camino feliz")
     void prueba08_eliminarUsuarioConfirmando() {
         String correo = generarCorreoUnico("delete_ok");
@@ -402,6 +412,42 @@ public class MernCrudRestantesTest {
         imprimirResultado("10. Funcionalidades restantes (tabla READ y enlaces externos)",
                 "PASSED - Encabezados de tabla y enlaces ('Fork me on GitHub', 'Buy MERN Shirts') verificados. "
                         + "No existen buscador, filtros ni paginación en la app.",
+                evidencia);
+    }
+
+    @Test
+    @Order(11)
+    @Tag("funcional-rubrica")
+    @DisplayName("11. Buscar usuario en la tabla")
+    void prueba11_buscarUsuarioEnTabla() {
+        String nombreConocido = "Sofia Busqueda";
+        String correoConocido = generarCorreoUnico("buscar");
+        correosParaLimpiar.add(correoConocido);
+
+        abrirAplicacion();
+        crearUsuarioDePrueba(nombreConocido, correoConocido, "27", "Female");
+
+        // La aplicación no tiene campo de búsqueda, por lo que se localiza el registro
+        // en las filas de la tabla
+        List<WebElement> filas = wait.until(
+                ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("table tbody tr")));
+        WebElement filaEncontrada = null;
+        for (WebElement fila : filas) {
+            if (fila.getText().contains(correoConocido)) {
+                filaEncontrada = fila;
+                break;
+            }
+        }
+
+        assertTrue(filaEncontrada != null, "Debe encontrarse el usuario registrado en la tabla");
+        String textoFila = filaEncontrada.getText();
+        assertTrue(textoFila.contains(nombreConocido), "No coincide el nombre en la fila: " + textoFila);
+        assertTrue(textoFila.contains(correoConocido), "No coincide el correo en la fila: " + textoFila);
+        assertTrue(textoFila.contains("27"), "No coincide la edad en la fila: " + textoFila);
+
+        String evidencia = tomarCaptura("11_buscar_usuario_tabla");
+        imprimirResultado("11. Buscar usuario en la tabla",
+                "PASSED - Usuario localizado directamente en las filas de la tabla.",
                 evidencia);
     }
 

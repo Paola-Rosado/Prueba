@@ -7,10 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.dbunit.Assertion;
 import org.dbunit.database.DatabaseConfig;
@@ -42,15 +47,18 @@ import com.fca.desarrollo.unitarias.unitcrud.servicio.UsuarioServicio;
 public class UsuarioServicioIntegrationTest {
 
     private static final String TEST_SCHEMA = "calidad2026_test";
-    private static final String SERVER_URL = System.getProperty(
+    private static final Map<String, String> ENV_LOCAL = cargarEnvLocal();
+    private static final String SERVER_URL = resolverConfig(
             "db.server.url",
+            "DB_SERVER_URL",
             "jdbc:mysql://localhost:3307/?allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
-    private static final String TEST_DB_URL = System.getProperty(
+    private static final String TEST_DB_URL = resolverConfig(
             "db.url",
+            "DB_URL",
             "jdbc:mysql://localhost:3307/" + TEST_SCHEMA
                     + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
-    private static final String DB_USER = System.getProperty("db.user", "root");
-    private static final String DB_PASSWORD = System.getProperty("db.password", "123456");
+    private static final String DB_USER = resolverConfig("db.user", "DB_USER", null);
+    private static final String DB_PASSWORD = resolverConfig("db.password", "DB_PASSWORD", null);
 
     private DAOUsuarioMySQL dao;
     private UsuarioServicio usuarioServicio;
@@ -58,12 +66,55 @@ public class UsuarioServicioIntegrationTest {
 
     @BeforeAll
     static void inicializarEsquemaDePruebas() throws Exception {
+        if (DB_USER == null || DB_USER.isBlank() || DB_PASSWORD == null) {
+            throw new IllegalStateException(
+                    "Faltan credenciales de BD. Configura DB_USER y DB_PASSWORD en .env o variables de entorno.");
+        }
         Class.forName("com.mysql.cj.jdbc.Driver");
         String schemaSql = leerRecursoTexto("schema.sql");
         try (Connection conn = DriverManager.getConnection(SERVER_URL, DB_USER, DB_PASSWORD);
                 Statement stmt = conn.createStatement()) {
             stmt.execute(schemaSql);
         }
+    }
+
+    private static String resolverConfig(String prop, String envKey, String fallback) {
+        String p = System.getProperty(prop);
+        if (p != null && !p.isBlank()) {
+            return p.trim();
+        }
+        String e = System.getenv(envKey);
+        if (e != null && !e.isBlank()) {
+            return e.trim();
+        }
+        String f = ENV_LOCAL.get(envKey);
+        if (f != null && !f.isBlank()) {
+            return f.trim();
+        }
+        return fallback;
+    }
+
+    private static Map<String, String> cargarEnvLocal() {
+        Map<String, String> valores = new HashMap<>();
+        Path rutaEnv = Paths.get(".env");
+        if (!Files.exists(rutaEnv)) {
+            return valores;
+        }
+        try {
+            for (String linea : Files.readAllLines(rutaEnv, StandardCharsets.UTF_8)) {
+                String limpia = linea.trim();
+                if (limpia.isEmpty() || limpia.startsWith("#")) {
+                    continue;
+                }
+                int sep = limpia.indexOf('=');
+                if (sep > 0) {
+                    valores.put(limpia.substring(0, sep).trim(), limpia.substring(sep + 1).trim());
+                }
+            }
+        } catch (IOException ignored) {
+            // Se mantienen variables de entorno o propiedades -D
+        }
+        return valores;
     }
 
     @BeforeEach
