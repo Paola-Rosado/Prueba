@@ -13,6 +13,7 @@ import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
@@ -42,6 +44,7 @@ import com.fca.desarrollo.unitarias.unitcrud.dao.DAOUsuarioMySQL;
 import com.fca.desarrollo.unitarias.unitcrud.dao.modelo.Usuario;
 import com.fca.desarrollo.unitarias.unitcrud.servicio.UsuarioServicio;
 
+@Tag("integracion-rubrica")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DisplayName("Pruebas de integración con DBUnit y MySQL (Docker) para UsuarioServicio")
 public class UsuarioServicioIntegrationTest {
@@ -198,13 +201,7 @@ public class UsuarioServicioIntegrationTest {
         assertNotNull(encontrado);
 
         ITable tablaEsperada = cargarDataSet("datasets/esperado-buscar-email.xml").getTable("Usuario");
-        DefaultTable tablaReal = new DefaultTable(tablaEsperada.getTableMetaData());
-        tablaReal.addRow(new Object[] {
-                String.valueOf(encontrado.getId()),
-                encontrado.getNombre(),
-                encontrado.getEmail(),
-                encontrado.getPassword()
-        });
+        ITable tablaReal = construirTablaDesdeUsuarios(Arrays.asList(encontrado), tablaEsperada);
 
         compararTablasOrdenadasPorId(tablaEsperada, tablaReal);
     }
@@ -218,17 +215,26 @@ public class UsuarioServicioIntegrationTest {
         assertEquals(2, usuarios.size());
 
         ITable tablaEsperada = cargarDataSet("datasets/esperado-buscar-todos.xml").getTable("Usuario");
-        DefaultTable tablaReal = new DefaultTable(tablaEsperada.getTableMetaData());
+        ITable tablaReal = construirTablaDesdeUsuarios(usuarios, tablaEsperada);
+
+        compararTablasOrdenadasPorId(tablaEsperada, tablaReal);
+    }
+
+    /**
+     * Construye una tabla DBUnit en memoria a partir de los resultados reales de
+     * {@link UsuarioServicio} para validarlos contra el dataset XML esperado.
+     */
+    private ITable construirTablaDesdeUsuarios(List<Usuario> usuarios, ITable tablaReferencia) throws Exception {
+        DefaultTable tabla = new DefaultTable(tablaReferencia.getTableMetaData());
         for (Usuario u : usuarios) {
-            tablaReal.addRow(new Object[] {
+            tabla.addRow(new Object[] {
                     String.valueOf(u.getId()),
                     u.getNombre(),
                     u.getEmail(),
                     u.getPassword()
             });
         }
-
-        compararTablasOrdenadasPorId(tablaEsperada, tablaReal);
+        return tabla;
     }
 
     private void compararTablasOrdenadasPorId(ITable esperada, ITable real) throws Exception {

@@ -229,3 +229,12 @@ quiero hacer esto que me dijo mi profesora es al repositorio Prueba:
 6) Habilitar badge tag de CircleCI en GitHub - 5 pts
 7) Demo de cambio con branch, PR, review, approve, merge a main y verificación en CircleCI - 20 pts
 8) Prompts - 10 pts
+
+
+--- Prompt 24 ---
+[2026-12-12T18:52:45Z]
+que le falta al proyecto para que ya este completo (revisión de rúbrica CircleCI, Tests tab, badge, demo PR y prompts)
+
+--- Prompt 25 ---
+[2026-12-12T18:54:21Z]
+hazme lo que falta
