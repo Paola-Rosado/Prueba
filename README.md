@@ -81,3 +81,17 @@ mvn test -Dtest=UsuarioServicioIntegrationTest
 # 3) Ejecutar únicamente las 6 pruebas funcionales (Selenium + Chrome)
 mvn test -Dtest=MernCrudUsuarioTest,MernCrudRestantesTest -Dgroups=funcional-rubrica
 ```
+
+---
+
+## 5. Flujo de trabajo (Branch Protection + Pull Request)
+
+La rama `main` está protegida para no recibir commits directos. Todo cambio sigue el flujo:
+
+1. Crear rama desde `main` (`git checkout -b <rama>`).
+2. Realizar y probar los cambios localmente.
+3. Subir la rama (`git push -u origin <rama>`).
+4. Crear Pull Request hacia `main`.
+5. Solicitar *review* y obtener aprobación (*Approve*).
+6. Esperar que `ci/circleci: build-and-test` pase en verde (20 pruebas).
+7. Hacer *Merge* a `main` y confirmar el resultado en CircleCI y en el badge superior.
