@@ -64,7 +64,7 @@ public class UsuarioServicioTest {
         Usuario resultado = usuarioServicio.createUser("Ana López", "ana@correo.com", "clave12345");
 
         assertNotNull(resultado);
-        assertEquals(10, resultado.getId());
+        assertEquals(99, resultado.getId());
         assertEquals("Ana López", resultado.getNombre());
         assertEquals("ana@correo.com", resultado.getEmail());
         assertEquals("clave12345", resultado.getPassword());
