@@ -95,3 +95,11 @@ La rama `main` está protegida para no recibir commits directos. Todo cambio sig
 5. Solicitar *review* y obtener aprobación (*Approve*).
 6. Esperar que `ci/circleci: build-and-test` pase en verde (20 pruebas).
 7. Hacer *Merge* a `main` y confirmar el resultado en CircleCI y en el badge superior.
+
+---
+
+## 6. Integrantes del equipo
+
+* Lirio Yesai Alvarado Flores
+* Ruby Sosa Estrella
+* Paola Pech
